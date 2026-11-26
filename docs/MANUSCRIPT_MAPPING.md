@@ -15,7 +15,8 @@ Figure and table numbers follow the 26 November 2026 manuscript.
 | Fig. 5, feature distributions by TC label | `features` | `features/basic_features.png`, `features/tdi_features.png` |
 | Fig. 6, TC-specific validation SHAP | `shap` for each sample | Temporal curves, heatmaps, bootstrap summaries, raw attributions |
 | Fig. 7, feature distributions across the three specimens | `domains` | `domains/three_sample_feature_kde.png` |
-| Section 3.4, A114 daily inference | `predict` | `predict/a114_daily_probability.xlsx` and CSV |
+| Section 2.5.2, A114 daily probability inference | `predict` | `predict/a114_daily_probability.xlsx` and CSV |
+| Section 3.5, A114 candidate-event identification and seasonal and monthly distributions | `events` | `events/a114_predicted_event_list.xlsx`, `events/a114_seasonal_event_summary.xlsx`, `events/a114_monthly_event_counts.xlsx` |
 | Fig. 8, A114 seasonal proportions | `events` | `events/a114_seasonal_event_proportion.png` |
 | Fig. 9, A114 monthly frequencies | `events` | `events/a114_monthly_event_comparison.png` |
 

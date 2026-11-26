@@ -29,7 +29,7 @@ Event extraction uses centered three-day smoothing, threshold 0.5, minimum two-d
 
 Authors must supply dataset source citations, ownership/reuse terms, DGR units and upstream preprocessing provenance before public release.
 
-## Alignment with the 10 October 2026 manuscript
+## Alignment with the 26 November 2026 manuscript
 
 For every interior day in all three supplied raw workbooks, DGRV matches `(DGR[t] - mean(DGR[t-1:t+2])) / mean(DGR[t-1:t+2])` to within 9e-16. This supports a centered three-day mean, not the preceding three days. The first and last rows were excluded from this identity check; their supplied values remain unchanged because the upstream endpoint rule is not available. The pipeline continues to read DGRV from the supplied files.
 

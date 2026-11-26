@@ -1,4 +1,4 @@
-﻿test_index,date,true_label,model_tc_probability,shap_base_value,base_plus_shap_sum,difference,absolute_difference
+﻿val_index,date,true_label,model_tc_probability,shap_base_value,base_plus_shap_sum,difference,absolute_difference
 93,2013-06-19,1,0.8928582072257996,0.4890450859069824,0.8928582072257996,0.0,0.0
 94,2013-06-20,1,0.9071239829063416,0.4890450859069824,0.9071239829063416,0.0,0.0
 95,2013-06-21,1,0.9063767790794373,0.4890450859069824,0.9063767790794373,0.0,0.0

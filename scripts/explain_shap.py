@@ -33,7 +33,7 @@ DATE_COL_INDEX = 0
 FEATURE_INDICES = FEATURE_INDICES_CONFIG
 LABEL_COL_INDEX = -1
 HIDDEN_SIZE = CFG['hidden_size']
-TEST_SIZE = CFG['heldout_fraction']
+VAL_SIZE = CFG['heldout_fraction']
 RANDOM_SEED = CFG['seed']
 BACKGROUND_SIZE = CFG['shap_background_size']
 SHAP_NSAMPLES = CFG['shap_nsamples']
@@ -329,24 +329,24 @@ if DF[FEATURE_COLS].isna().any().any():
 DF[LABEL_COL] = DF[LABEL_COL].astype(int)
 if not set(DF[LABEL_COL].unique()).issubset({0, 1}):
     raise ValueError(f'标签只能为0和1，当前标签值：{sorted(DF[LABEL_COL].unique())}')
-split_idx = int(len(DF) * (1.0 - TEST_SIZE))
+split_idx = int(len(DF) * (1.0 - VAL_SIZE))
 DF_TRAIN = DF.iloc[:split_idx].copy()
-DF_TEST = DF.iloc[split_idx:].copy()
+DF_VAL = DF.iloc[split_idx:].copy()
 SCALER = joblib.load(SCALER_PATH)
 X_TRAIN_RAW = SCALER.transform(DF_TRAIN[FEATURE_COLS])
-X_TEST_RAW = SCALER.transform(DF_TEST[FEATURE_COLS])
+X_VAL_RAW = SCALER.transform(DF_VAL[FEATURE_COLS])
 Y_TRAIN_RAW = DF_TRAIN[LABEL_COL].to_numpy(dtype=int)
-Y_TEST_RAW = DF_TEST[LABEL_COL].to_numpy(dtype=int)
+Y_VAL_RAW = DF_VAL[LABEL_COL].to_numpy(dtype=int)
 TRAIN_DATES = DF_TRAIN[DATE_COL].reset_index(drop=True)
-TEST_DATES = DF_TEST[DATE_COL].reset_index(drop=True)
+VAL_DATES = DF_VAL[DATE_COL].reset_index(drop=True)
 X_TRAIN, Y_TRAIN = build_sliding_window(X_TRAIN_RAW, Y_TRAIN_RAW, TRAIN_DATES, LEFT_WINDOW, RIGHT_WINDOW)
-X_TEST, Y_TEST = build_sliding_window(X_TEST_RAW, Y_TEST_RAW, TEST_DATES, LEFT_WINDOW, RIGHT_WINDOW)
-if len(TEST_DATES) != len(X_TEST):
-    raise RuntimeError('TEST_DATES与X_TEST长度不一致。')
+X_VAL, Y_VAL = build_sliding_window(X_VAL_RAW, Y_VAL_RAW, VAL_DATES, LEFT_WINDOW, RIGHT_WINDOW)
+if len(VAL_DATES) != len(X_VAL):
+    raise RuntimeError('VAL_DATES与X_VAL长度不一致。')
 print(f'使用特征：{FEATURE_COLS}')
 print(f'训练窗口：{X_TRAIN.shape}')
-print(f'测试窗口：{X_TEST.shape}')
-print('测试标签分布：', dict(zip(*np.unique(Y_TEST, return_counts=True))))
+print(f'验证窗口：{X_VAL.shape}')
+print('验证标签分布：', dict(zip(*np.unique(Y_VAL, return_counts=True))))
 MODEL = BiLSTMAttention(input_dim=len(FEATURE_COLS), hidden_size=HIDDEN_SIZE).to(DEVICE)
 try:
     STATE_DICT = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=True)
@@ -376,12 +376,12 @@ def predict_tc_probability(flat_inputs: np.ndarray) -> np.ndarray:
 background_indices = proportional_sample_indices(labels=Y_TRAIN, max_samples=min(BACKGROUND_SIZE, len(Y_TRAIN)), seed=RANDOM_SEED)
 X_BACKGROUND = X_TRAIN[background_indices]
 X_BACKGROUND_FLAT = X_BACKGROUND.reshape(len(X_BACKGROUND), -1)
-TC_INDICES = np.where(Y_TEST == 1)[0]
+TC_INDICES = np.where(Y_VAL == 1)[0]
 if len(TC_INDICES) == 0:
-    raise RuntimeError('test set中没有TC-labelled样本，无法进行TC-specific SHAP。')
-X_TC = X_TEST[TC_INDICES]
-Y_TC = Y_TEST[TC_INDICES]
-DATES_TC = TEST_DATES.iloc[TC_INDICES].reset_index(drop=True)
+    raise RuntimeError('验证集中没有TC-labelled样本，无法进行TC-specific SHAP。')
+X_TC = X_VAL[TC_INDICES]
+Y_TC = Y_VAL[TC_INDICES]
+DATES_TC = VAL_DATES.iloc[TC_INDICES].reset_index(drop=True)
 X_TC_FLAT = X_TC.reshape(len(X_TC), -1)
 TC_EPISODE_IDS = build_tc_episode_ids(DATES_TC)
 N_TC_EPISODES = len(np.unique(TC_EPISODE_IDS))
@@ -407,7 +407,7 @@ print(f'SHAP背景基线TC概率：{BASE_VALUE:.6f}')
 TC_MODEL_PROBABILITIES = predict_tc_probability(X_TC_FLAT)
 TC_SHAP_RECONSTRUCTED = BASE_VALUE + TC_SHAP_FLAT.sum(axis=1)
 TC_ADDITIVITY_DIFF = TC_MODEL_PROBABILITIES - TC_SHAP_RECONSTRUCTED
-ADDITIVITY_DF = pd.DataFrame({'test_index': TC_INDICES, 'date': DATES_TC, 'true_label': Y_TC, 'model_tc_probability': TC_MODEL_PROBABILITIES, 'shap_base_value': BASE_VALUE, 'base_plus_shap_sum': TC_SHAP_RECONSTRUCTED, 'difference': TC_ADDITIVITY_DIFF, 'absolute_difference': np.abs(TC_ADDITIVITY_DIFF)})
+ADDITIVITY_DF = pd.DataFrame({'val_index': TC_INDICES, 'date': DATES_TC, 'true_label': Y_TC, 'model_tc_probability': TC_MODEL_PROBABILITIES, 'shap_base_value': BASE_VALUE, 'base_plus_shap_sum': TC_SHAP_RECONSTRUCTED, 'difference': TC_ADDITIVITY_DIFF, 'absolute_difference': np.abs(TC_ADDITIVITY_DIFF)})
 ADDITIVITY_DF.to_csv(ADDITIVITY_CSV, index=False, encoding='utf-8-sig')
 print('\n========== SHAP加和检查 ==========')
 print(f'平均绝对差值：{np.mean(np.abs(TC_ADDITIVITY_DIFF)):.8f}')
@@ -429,7 +429,7 @@ HEATMAP_DF.index.name = 'feature'
 HEATMAP_DF.to_csv(HEATMAP_CSV, encoding='utf-8-sig')
 HEATMAP_DF.to_excel(HEATMAP_XLSX)
 SUMMARY = temporal_summary(TC_ABS_SHAP_3D, OFFSETS)
-summary_rows: list[dict[str, object]] = [{'metric': 'n_tc_labelled_test_samples', 'value': float(len(X_TC)), 'ci_lower': np.nan, 'ci_upper': np.nan, 'note': 'Number of all true TC-labelled samples used for TC-specific SHAP.'}, {'metric': 'n_contiguous_tc_episodes', 'value': float(N_TC_EPISODES), 'ci_lower': np.nan, 'ci_upper': np.nan, 'note': 'Consecutive TC-labelled days grouped by calendar continuity.'}]
+summary_rows: list[dict[str, object]] = [{'metric': 'n_tc_labelled_val_samples', 'value': float(len(X_TC)), 'ci_lower': np.nan, 'ci_upper': np.nan, 'note': 'Number of all true TC-labelled samples used for TC-specific SHAP.'}, {'metric': 'n_contiguous_tc_episodes', 'value': float(N_TC_EPISODES), 'ci_lower': np.nan, 'ci_upper': np.nan, 'note': 'Consecutive TC-labelled days grouped by calendar continuity.'}]
 for metric, value in SUMMARY.items():
     ci_lower, ci_upper = SUMMARY_CI.get(metric, (np.nan, np.nan))
     if metric == 'temporal_asymmetry_index':
@@ -457,7 +457,7 @@ print(SIGNED_DF.to_string(index=False))
 print('\n========== TC-specific temporal organization summary ==========')
 print(SUMMARY_DF.to_string(index=False))
 TC_PREDICTED_CLASS = (TC_MODEL_PROBABILITIES >= CLASSIFICATION_THRESHOLD).astype(int)
-EXPLAINED_SAMPLES_DF = pd.DataFrame({'test_index': TC_INDICES, 'date': DATES_TC, 'tc_episode_id': TC_EPISODE_IDS, 'true_label': Y_TC, 'model_tc_probability': TC_MODEL_PROBABILITIES, 'predicted_class': TC_PREDICTED_CLASS})
+EXPLAINED_SAMPLES_DF = pd.DataFrame({'val_index': TC_INDICES, 'date': DATES_TC, 'tc_episode_id': TC_EPISODE_IDS, 'true_label': Y_TC, 'model_tc_probability': TC_MODEL_PROBABILITIES, 'predicted_class': TC_PREDICTED_CLASS})
 EXPLAINED_SAMPLES_DF.to_csv(EXPLAINED_SAMPLES_CSV, index=False, encoding='utf-8-sig')
 np.savez_compressed(RAW_SHAP_NPZ, shap_values=TC_SHAP_3D, abs_shap_values=TC_ABS_SHAP_3D, explained_inputs=X_TC, explained_labels=Y_TC, explained_indices=TC_INDICES, explained_dates=DATES_TC.astype(str).to_numpy(), tc_episode_ids=TC_EPISODE_IDS, model_tc_probabilities=TC_MODEL_PROBABILITIES, predicted_class=TC_PREDICTED_CLASS, base_value=np.asarray([BASE_VALUE]), feature_names=np.asarray(FEATURE_COLS, dtype=str), time_labels=np.asarray(TIME_LABELS, dtype=str), offsets=OFFSETS)
 TP_FN_DF = None

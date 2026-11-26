@@ -1,4 +1,4 @@
-﻿test_index,date,tc_episode_id,true_label,model_tc_probability,predicted_class
+﻿val_index,date,tc_episode_id,true_label,model_tc_probability,predicted_class
 93,2013-06-19,0,1,0.8928582072257996,1
 94,2013-06-20,0,1,0.9071239829063416,1
 95,2013-06-21,0,1,0.9063767790794373,1

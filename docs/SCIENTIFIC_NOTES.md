@@ -1,8 +1,8 @@
-# Scientific issues requiring manuscript reconciliation
+# Scientific and implementation notes
 
-## Selection on the reported evaluation subset
+## Chronological validation
 
-The supplied BiLSTM training loop evaluates the final 30% after every epoch, uses its TC F1 for early stopping, and saves the checkpoint with the highest score (minimum improvement `1e-4`, patience 10). Therefore this subset influenced model selection. The manuscript calls it an independent test set, including in the SHAP description. Either accurately describe the existing validation-based experiment, or establish an internal validation subset within the first 70%, reserve the final 30% for a single independent evaluation, and rerun all affected analyses. The organized project preserves existing behavior and results so this decision remains explicit.
+For each modern specimen, training uses the first 70% of the chronological record. The training loop evaluates TC-class F1 on the final 30% after each epoch and saves a checkpoint when its validation F1 improves by more than `1e-4` (patience 10). The manuscript reports performance on this validation subset. The TC-specific SHAP analysis uses every TC-labelled day in the same subset.
 
 ## Temporal feature overlap
 

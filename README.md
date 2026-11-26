@@ -30,8 +30,8 @@ This runs data preparation, modern-checkpoint verification, A114 inference, even
 
 | Result | Expected value |
 | --- | --- |
-| XB10 records; held-out records | 587; 177 |
-| LHJ2 June–November records; held-out records | 1098; 330 |
+| XB10 records; validation records | 587; 177 |
+| LHJ2 June–November records; validation records | 1098; 330 |
 | XB10 overall accuracy | 0.8531073446 (0.85 in the manuscript) |
 | LHJ2 overall accuracy | 0.8939393939 (0.89 in the manuscript) |
 | XB10 TC F1 | 0.8243243243 |
@@ -57,7 +57,7 @@ python run.py shap --sample LHJ2
 python -m unittest discover -s tests -v
 ```
 
-SHAP uses all held-out TC-labelled days, 50 training-background samples, 200 Kernel SHAP samples and 1,000 episode bootstrap replicates. Raw attribution arrays, additivity checks, confidence intervals and figures are saved. Random Forest uses 300 trees, balanced class weights and flattened 9-by-6 windows. Its worker count defaults to one for compatibility with restricted Windows environments; set `rf_n_jobs` in the JSON config to change it.
+SHAP uses all TC-labelled days in the validation subset, 50 training-background samples, 200 Kernel SHAP samples and 1,000 episode bootstrap replicates. Raw attribution arrays, additivity checks, confidence intervals and figures are saved. Random Forest uses 300 trees, balanced class weights and flattened 9-by-6 windows. Its worker count defaults to one for compatibility with restricted Windows environments; set `rf_n_jobs` in the JSON config to change it.
 
 ## Training and ablation experiments
 
@@ -71,7 +71,7 @@ python run.py events --run-dir results/retrained
 
 Training writes new models and scalers under the selected run directory's `train` folder. Reference models are separate. Set `--model-dir` explicitly to use newly trained models in later analyses. Reusing a run directory and sample overwrites that stage's outputs; use distinct directories for experiments.
 
-Each modern sequence is split chronologically: the first 70% is used for parameter optimization, and TC-class F1 on the remaining 30% is used for early stopping, checkpoint selection and reported evaluation.
+For each modern specimen, the first 70% of records in chronological order form the training subset. The final 30% form the validation subset used for early stopping, checkpoint selection and reported performance. Earlier logs and releases use `test` for this same validation subset.
 
 The supplied configurations `basic_features.json`, `window_3_3.json`, and `window_3_5.json` expose the feature and temporal-window experiments in Tables 4–5. For example:
 

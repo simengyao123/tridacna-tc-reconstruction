@@ -29,7 +29,7 @@ for sample in ['XB10','LHJ2']:
     daily = pd.DataFrame({'date':heldout['date'].to_numpy(),'true_label':y,'tc_probability':probability,'predicted_label':predicted})
     daily.to_csv(STAGE_OUTPUT/(slug+'_daily_probability.csv'),index=False)
     pd.DataFrame(report).T.to_csv(STAGE_OUTPUT/(slug+'_classification_report.csv'))
-    ref = pd.read_csv(ROOT/'reference_results'/(slug+'_test_daily_probability.csv'),parse_dates=['date'])
+    ref = pd.read_csv(ROOT/'reference_results'/(slug+'_val_daily_probability.csv'),parse_dates=['date'])
     matched = daily.merge(ref,on='date',suffixes=('_new','_ref'),validate='one_to_one')
     if len(matched) != len(daily) or len(matched) != len(ref):
         raise ValueError('Reference dates differ from evaluation dates')

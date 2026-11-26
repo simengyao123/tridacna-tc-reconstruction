@@ -16,8 +16,8 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 sample_slug = SAMPLE_NAME.lower()
 MODEL_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_best.pkl'
 FEATURE_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_features.csv'
-RESULT_CSV_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_test_daily_probability.csv'
-RESULT_EXCEL_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_test_daily_probability.xlsx'
+RESULT_CSV_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_val_daily_probability.csv'
+RESULT_EXCEL_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_val_daily_probability.xlsx'
 REPORT_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_classification_report.csv'
 METRICS_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_metrics.csv'
 CM_FIG_PATH = OUTPUT_DIR / f'{sample_slug}_random_forest_confusion_matrix.png'

@@ -1,6 +1,4 @@
-"""Train the legacy chronological 70/30 experiment; the held-out subset selects the checkpoint."""
-# The subset named test is also used for early stopping and checkpoint selection.
-# It is not an independent final test set; this naming change preserves the original experiment.
+"""Train on the first 70% of records and select the checkpoint by validation TC F1."""
 from project_config import *
 import random
 from pathlib import Path
@@ -22,8 +20,8 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 sample_slug = SAMPLE_NAME.lower()
 MODEL_PATH = OUTPUT_DIR / f'{sample_slug}_best.pth'
 SCALER_PATH = OUTPUT_DIR / f'scaler_{sample_slug}.pkl'
-RESULT_CSV_PATH = OUTPUT_DIR / f'{sample_slug}_test_daily_probability.csv'
-RESULT_EXCEL_PATH = OUTPUT_DIR / f'{sample_slug}_test_daily_probability.xlsx'
+RESULT_CSV_PATH = OUTPUT_DIR / f'{sample_slug}_val_daily_probability.csv'
+RESULT_EXCEL_PATH = OUTPUT_DIR / f'{sample_slug}_val_daily_probability.xlsx'
 REPORT_PATH = OUTPUT_DIR / f'{sample_slug}_classification_report.csv'
 HISTORY_PATH = OUTPUT_DIR / f'{sample_slug}_training_history.csv'
 CM_FIG_PATH = OUTPUT_DIR / f'{sample_slug}_confusion_matrix.png'
@@ -38,7 +36,7 @@ HIDDEN_SIZE = CFG['hidden_size']
 BATCH_SIZE = CFG['batch_size']
 MAX_EPOCHS = CFG['max_epochs']
 LEARNING_RATE = CFG['learning_rate']
-TEST_SIZE = CFG['heldout_fraction']
+VAL_SIZE = CFG['heldout_fraction']
 PATIENCE = CFG['patience']
 MIN_DELTA = CFG['min_delta']
 CLASSIFICATION_THRESHOLD = CFG['classification_threshold']
@@ -87,24 +85,24 @@ if not unique_labels.issubset({0, 1}):
     raise ValueError(f'标签只能包含0和1，当前标签值为：{sorted(unique_labels)}')
 print(f'总记录数：{len(df)}')
 print('标签分布：', df[label_col].value_counts().sort_index().to_dict())
-split_idx = int(len(df) * (1 - TEST_SIZE))
+split_idx = int(len(df) * (1 - VAL_SIZE))
 if split_idx <= 0 or split_idx >= len(df):
-    raise ValueError('训练集和测试集划分失败。')
+    raise ValueError('训练集和验证集划分失败。')
 df_train = df.iloc[:split_idx].copy()
-df_test = df.iloc[split_idx:].copy()
+df_val = df.iloc[split_idx:].copy()
 print('\n数据集划分：')
 print(f'训练集：{len(df_train)}条，{df_train[date_col].min().date()} 至 {df_train[date_col].max().date()}')
-print(f'测试集：{len(df_test)}条，{df_test[date_col].min().date()} 至 {df_test[date_col].max().date()}')
+print(f'验证集：{len(df_val)}条，{df_val[date_col].min().date()} 至 {df_val[date_col].max().date()}')
 print('训练集标签分布：', df_train[label_col].value_counts().sort_index().to_dict())
-print('测试集标签分布：', df_test[label_col].value_counts().sort_index().to_dict())
+print('验证集标签分布：', df_val[label_col].value_counts().sort_index().to_dict())
 scaler = StandardScaler()
 scaler.fit(df_train[feature_cols])
 X_train_raw = scaler.transform(df_train[feature_cols])
-X_test_raw = scaler.transform(df_test[feature_cols])
+X_val_raw = scaler.transform(df_val[feature_cols])
 y_train_raw = df_train[label_col].to_numpy(dtype=int)
-y_test_raw = df_test[label_col].to_numpy(dtype=int)
+y_val_raw = df_val[label_col].to_numpy(dtype=int)
 train_dates = df_train[date_col].reset_index(drop=True)
-test_dates = df_test[date_col].reset_index(drop=True)
+val_dates = df_val[date_col].reset_index(drop=True)
 
 def get_date_segments(dates: pd.Series) -> np.ndarray:
     """Assign a new segment whenever consecutive dates differ by anything other than one day."""
@@ -151,10 +149,10 @@ def build_sliding_window(X: np.ndarray, y: np.ndarray, dates: pd.Series, left_wi
             y_seq.append(y_segment[local_i])
     return (np.asarray(X_seq, dtype=np.float32), np.asarray(y_seq, dtype=np.int64))
 X_train, y_train = build_sliding_window(X=X_train_raw, y=y_train_raw, dates=train_dates, left_window=LEFT_WINDOW, right_window=RIGHT_WINDOW)
-X_test, y_test = build_sliding_window(X=X_test_raw, y=y_test_raw, dates=test_dates, left_window=LEFT_WINDOW, right_window=RIGHT_WINDOW)
+X_val, y_val = build_sliding_window(X=X_val_raw, y=y_val_raw, dates=val_dates, left_window=LEFT_WINDOW, right_window=RIGHT_WINDOW)
 print('\n窗口构造结果：')
 print(f'训练集窗口形状：{X_train.shape}')
-print(f'测试集窗口形状：{X_test.shape}')
+print(f'验证集窗口形状：{X_val.shape}')
 print('窗口长度是否正确：', X_train.shape[1] == TOTAL_WINDOW)
 
 class TimeSeriesDataset(Dataset):
@@ -173,9 +171,9 @@ class TimeSeriesDataset(Dataset):
         """  getitem  ."""
         return (self.X[index], self.y[index])
 train_dataset = TimeSeriesDataset(X_train, y_train)
-test_dataset = TimeSeriesDataset(X_test, y_test)
+val_dataset = TimeSeriesDataset(X_val, y_val)
 train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
-test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
+val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
 class BiLSTMAttention(nn.Module):
     """Two bidirectional LSTM layers with linear temporal attention and a two-class classifier."""
@@ -210,10 +208,10 @@ print('\n训练集类别数量：', class_counts)
 print('类别权重：', class_weights)
 criterion = nn.CrossEntropyLoss(weight=class_weights_tensor)
 optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE)
-best_test_f1 = -1.0
+best_val_f1 = -1.0
 best_epoch = 0
 early_stop_counter = 0
-history = {'epoch': [], 'train_loss': [], 'train_accuracy': [], 'test_loss': [], 'test_accuracy': [], 'test_tc_f1': []}
+history = {'epoch': [], 'train_loss': [], 'train_accuracy': [], 'val_loss': [], 'val_accuracy': [], 'val_tc_f1': []}
 for epoch in range(1, MAX_EPOCHS + 1):
     model.train()
     train_loss_sum = 0.0
@@ -234,39 +232,39 @@ for epoch in range(1, MAX_EPOCHS + 1):
     train_loss = train_loss_sum / train_total
     train_accuracy = train_correct / train_total
     model.eval()
-    test_loss_sum = 0.0
-    test_correct = 0
-    test_total = 0
-    test_predictions = []
-    test_targets = []
+    val_loss_sum = 0.0
+    val_correct = 0
+    val_total = 0
+    val_predictions = []
+    val_targets = []
     with torch.no_grad():
-        for batch_X, batch_y in test_loader:
+        for batch_X, batch_y in val_loader:
             batch_X = batch_X.to(device)
             batch_y = batch_y.to(device)
             logits = model(batch_X)
             loss = criterion(logits, batch_y)
             predictions = logits.argmax(dim=1)
-            test_loss_sum += loss.item() * batch_X.size(0)
-            test_correct += (predictions == batch_y).sum().item()
-            test_total += batch_X.size(0)
-            test_predictions.extend(predictions.cpu().numpy().tolist())
-            test_targets.extend(batch_y.cpu().numpy().tolist())
-    test_loss = test_loss_sum / test_total
-    test_accuracy = test_correct / test_total
-    test_tc_f1 = f1_score(test_targets, test_predictions, pos_label=1, zero_division=0)
+            val_loss_sum += loss.item() * batch_X.size(0)
+            val_correct += (predictions == batch_y).sum().item()
+            val_total += batch_X.size(0)
+            val_predictions.extend(predictions.cpu().numpy().tolist())
+            val_targets.extend(batch_y.cpu().numpy().tolist())
+    val_loss = val_loss_sum / val_total
+    val_accuracy = val_correct / val_total
+    val_tc_f1 = f1_score(val_targets, val_predictions, pos_label=1, zero_division=0)
     history['epoch'].append(epoch)
     history['train_loss'].append(train_loss)
     history['train_accuracy'].append(train_accuracy)
-    history['test_loss'].append(test_loss)
-    history['test_accuracy'].append(test_accuracy)
-    history['test_tc_f1'].append(test_tc_f1)
-    print(f'Epoch {epoch:02d} | Train Loss: {train_loss:.4f} | Test Loss: {test_loss:.4f} | Test Acc: {test_accuracy:.4f} | TC F1: {test_tc_f1:.4f}')
-    if test_tc_f1 > best_test_f1 + MIN_DELTA:
-        best_test_f1 = test_tc_f1
+    history['val_loss'].append(val_loss)
+    history['val_accuracy'].append(val_accuracy)
+    history['val_tc_f1'].append(val_tc_f1)
+    print(f'Epoch {epoch:02d} | Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f} | Val Acc: {val_accuracy:.4f} | TC F1: {val_tc_f1:.4f}')
+    if val_tc_f1 > best_val_f1 + MIN_DELTA:
+        best_val_f1 = val_tc_f1
         best_epoch = epoch
         early_stop_counter = 0
         torch.save(model.state_dict(), MODEL_PATH)
-        print(f'  保存最佳模型：TC F1 = {best_test_f1:.4f}')
+        print(f'  保存最佳模型：TC F1 = {best_val_f1:.4f}')
     else:
         early_stop_counter += 1
         print(f'  TC F1未提升，counter = {early_stop_counter}/{PATIENCE}')
@@ -275,7 +273,7 @@ for epoch in range(1, MAX_EPOCHS + 1):
             break
 print('\n训练完成')
 print(f'最佳Epoch：{best_epoch}')
-print(f'最佳测试集TC F1：{best_test_f1:.4f}')
+print(f'最佳验证集TC F1：{best_val_f1:.4f}')
 history_df = pd.DataFrame(history)
 history_df.to_csv(HISTORY_PATH, index=False, encoding='utf-8-sig')
 joblib.dump(scaler, SCALER_PATH)
@@ -288,7 +286,7 @@ all_predictions = []
 all_targets = []
 all_tc_probabilities = []
 with torch.no_grad():
-    for batch_X, batch_y in test_loader:
+    for batch_X, batch_y in val_loader:
         batch_X = batch_X.to(device)
         logits = model(batch_X)
         probabilities = torch.softmax(logits, dim=1)
@@ -312,14 +310,14 @@ print(f"{'':<15}{'预测=Non-TC':<16}{'预测=TC':<12}")
 print(f"{'真实=Non-TC':<15}{cm[0, 0]:<16}{cm[0, 1]:<12}")
 print(f"{'真实=TC':<15}{cm[1, 0]:<16}{cm[1, 1]:<12}")
 print('=' * 50)
-if not len(test_dates) == len(all_targets) == len(all_predictions) == len(all_tc_probabilities):
-    raise ValueError(f'日期、真实标签、预测类别和预测概率长度不一致：dates={len(test_dates)}, targets={len(all_targets)}, predictions={len(all_predictions)}, probabilities={len(all_tc_probabilities)}')
-result_df = pd.DataFrame({'date': test_dates, 'true_label': all_targets, 'tc_probability': all_tc_probabilities, 'predicted_label': all_predictions})
+if not len(val_dates) == len(all_targets) == len(all_predictions) == len(all_tc_probabilities):
+    raise ValueError(f'日期、真实标签、预测类别和预测概率长度不一致：dates={len(val_dates)}, targets={len(all_targets)}, predictions={len(all_predictions)}, probabilities={len(all_tc_probabilities)}')
+result_df = pd.DataFrame({'date': val_dates, 'true_label': all_targets, 'tc_probability': all_tc_probabilities, 'predicted_label': all_predictions})
 result_df['true_class'] = np.where(result_df['true_label'] == 1, 'TC', 'Non-TC')
 result_df['predicted_class'] = np.where(result_df['predicted_label'] == 1, 'TC', 'Non-TC')
 result_df.to_csv(RESULT_CSV_PATH, index=False, encoding='utf-8-sig')
 result_df.to_excel(RESULT_EXCEL_PATH, index=False)
-print('\n逐日测试结果已保存：')
+print('\n逐日验证结果已保存：')
 print(RESULT_CSV_PATH)
 print(RESULT_EXCEL_PATH)
 print(f'分类报告已保存：{REPORT_PATH}')

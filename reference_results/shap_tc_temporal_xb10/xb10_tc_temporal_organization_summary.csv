@@ -1,5 +1,5 @@
 ﻿metric,value,ci_lower,ci_upper,note
-n_tc_labelled_test_samples,61.0,,,Number of all true TC-labelled samples used for TC-specific SHAP.
+n_tc_labelled_val_samples,61.0,,,Number of all true TC-labelled samples used for TC-specific SHAP.
 n_contiguous_tc_episodes,6.0,,,Consecutive TC-labelled days grouped by calendar continuity.
 pre_target_share_percent,43.65827995643078,38.620298941530436,50.115601219032186,TC-specific temporal organization metric.
 target_day_share_percent,14.983699733154188,13.85878726331072,15.894559967984595,TC-specific temporal organization metric.

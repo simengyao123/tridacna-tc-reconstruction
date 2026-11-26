@@ -148,7 +148,7 @@ def plot_overall_kde(data_dict: Dict[str, pd.DataFrame]) -> None:
     output_path = OUTPUT_DIR / 'three_sample_feature_kde.png'
     fig.savefig(output_path, dpi=DPI, bbox_inches='tight', facecolor='white')
     plt.close(fig)
-    print(f'Fig. 3 KDE图已保存：{output_path}')
+    print(f'Fig. 7 KDE图已保存：{output_path}')
 
 def plot_label_boxplots(data_dict: Dict[str, pd.DataFrame], label_column_dict: Dict[str, str | None]) -> None:
     """Plot label boxplots."""

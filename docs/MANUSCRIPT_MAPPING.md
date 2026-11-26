@@ -1,6 +1,6 @@
 # Manuscript to workflow mapping
 
-Checked against the 10 October 2026 manuscript. Figure numbering (1–9) and table numbering (1–5) are unchanged.
+Figure and table numbers follow the 26 November 2026 manuscript.
 
 | Manuscript item | Command/stage | Main output |
 | --- | --- | --- |
@@ -10,11 +10,11 @@ Checked against the 10 October 2026 manuscript. Figure numbering (1–9) and tab
 | Table 3, Random Forest | `rf` for each sample | `rf/*metrics.csv` |
 | Table 4, two vs six features | `train` with `basic_features.json` and `paper.json` | Separate experiment folders; requires retraining |
 | Table 5, temporal windows | `train` with `window_3_3.json`, `paper.json`, `window_3_5.json` | Separate experiment folders; requires retraining |
-| Fig. 3, distributions and source compatibility | `domains` | KDE figure and compatibility workbook |
-| Fig. 4, modern confusion matrices | `train` | `train/*confusion_matrix.png` |
-| Fig. 5, modern daily probabilities | `train` | `train/*daily_tc_probability.png` |
-| Fig. 6, feature distributions | `features` | `features/basic_features.png`, `features/tdi_features.png` |
-| Fig. 7, TC-specific SHAP | `shap` for each sample | Temporal curves, heatmaps, bootstrap summaries, raw attributions |
+| Fig. 3, modern validation confusion matrices | `train` | `train/*confusion_matrix.png` |
+| Fig. 4, modern daily validation probabilities | `train` | `train/*daily_tc_probability.png` |
+| Fig. 5, feature distributions by TC label | `features` | `features/basic_features.png`, `features/tdi_features.png` |
+| Fig. 6, TC-specific validation SHAP | `shap` for each sample | Temporal curves, heatmaps, bootstrap summaries, raw attributions |
+| Fig. 7, feature distributions across the three specimens | `domains` | `domains/three_sample_feature_kde.png` |
 | Section 3.4, A114 daily inference | `predict` | `predict/a114_daily_probability.xlsx` and CSV |
 | Fig. 8, A114 seasonal proportions | `events` | `events/a114_seasonal_event_proportion.png` |
 | Fig. 9, A114 monthly frequencies | `events` | `events/a114_monthly_event_comparison.png` |

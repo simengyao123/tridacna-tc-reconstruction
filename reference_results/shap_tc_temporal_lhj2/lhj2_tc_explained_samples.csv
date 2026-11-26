@@ -1,4 +1,4 @@
-﻿test_index,date,tc_episode_id,true_label,model_tc_probability,predicted_class
+﻿val_index,date,tc_episode_id,true_label,model_tc_probability,predicted_class
 8,2017-07-15,0,1,0.3414853811264038,0
 9,2017-07-16,0,1,0.6724557876586914,1
 13,2017-07-20,1,1,0.7620726227760315,1

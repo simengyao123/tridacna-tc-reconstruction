@@ -1,6 +1,6 @@
 # Tridacna tropical cyclone disturbance reconstruction
 
-Code and data accompanying **A computational framework for identifying tropical cyclone-related disturbances in modern-to-fossil Tridacna daily growth records**.
+Code and data accompanying **An explainable deep-learning framework for identifying potential tropical cyclone-related disturbances in modern and fossil Tridacna growth records**.
 
 This project calculates four local TC Disturbance Index (TDI) descriptors, evaluates modern-specimen BiLSTM-Attention classifiers, compares modern and fossil feature distributions, explains TC-class predictions, and reconstructs potential disturbance events in fossil specimen A114.
 

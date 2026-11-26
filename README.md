@@ -71,7 +71,7 @@ python run.py events --run-dir results/retrained
 
 Training writes new models and scalers under the selected run directory's `train` folder. Reference models are separate. Set `--model-dir` explicitly to use newly trained models in later analyses. Reusing a run directory and sample overwrites that stage's outputs; use distinct directories for experiments.
 
-For each modern specimen, the first 70% of records in chronological order form the training subset. The final 30% form the validation subset used for early stopping, checkpoint selection and reported performance. Earlier logs and releases use `test` for this same validation subset.
+For each modern specimen, the first 70% of records in chronological order form the training subset. The final 30% form the validation subset used for early stopping, checkpoint selection and reported performance.
 
 The supplied configurations `basic_features.json`, `window_3_3.json`, and `window_3_5.json` expose the feature and temporal-window experiments in Tables 4–5. For example:
 

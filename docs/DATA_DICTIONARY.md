@@ -33,7 +33,7 @@ Both workbook directories contain source data. Each reference workbook carries t
 
 | Specimen | Daily workbook / reference-feature workbook | Provenance and access |
 | --- | --- | --- |
-| XB10 | `XB10.xlsx` / `xb10-TDI.xlsx` | The authors identify XB10 as *Tridacna squamosa* in this study. Yan et al. locate the shell records in their paper and supporting information. The manuscript attributes the TC labeling procedure to Yang et al. [Yan et al. (2020)](https://doi.org/10.1073/pnas.1916784117), [Yang et al. (2026)](https://doi.org/10.1016/j.palaeo.2026.113573) |
+| XB10 | `XB10.xlsx` / `xb10-TDI.xlsx` | Yan et al. locate the shell records in their paper and supporting information. The manuscript attributes the TC labeling procedure to Yang et al. [Yan et al. (2020)](https://doi.org/10.1073/pnas.1916784117), [Yang et al. (2026)](https://doi.org/10.1016/j.palaeo.2026.113573) |
 | LHJ2 | `LHJ.xlsx` / `LHJ-TDI6.xlsx` | Zhao et al. describe the modern growth series and TC matching. The workflow computes descriptors on the full series before selecting June through November. [Zhao et al. (2023)](https://doi.org/10.1016/j.palaeo.2023.111444) |
 | A114 | `A114.xlsx` / `A114-TDI.xlsx` | Zhao et al. describe the relative chronology and manual growth anomalies. Their data availability statement points to the shell growth archive. [Zhao et al. (2025)](https://doi.org/10.1038/s41612-025-01100-1), [source data record](http://paleodata.ieecas.cn/FrmDataInfo_EN.aspx?id=c032b013-0913-4bd8-9be3-5234f3b84daf) |
 

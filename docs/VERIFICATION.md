@@ -33,6 +33,6 @@ Splitting 60 initial A114 segments yielded 81 candidate events, including 50 in 
 
 ## Table 3 supplementary verification on 3 December 2026
 
-The archive under `reference_results/paper_baselines` comes from the 18 November 2026 supplementary experiment. Its two input feature workbooks match the bundled reference-feature workbooks byte for byte. The supplementary script trains the mean-pooled LSTM and BiLSTM and reads the BiLSTM-Attention reports from the main experiment.
+The archived LSTM and BiLSTM results for Table 3 are in `reference_results/paper_baselines`. The two input feature workbooks match the bundled reference-feature workbooks byte for byte. The supplementary script trains the mean-pooled LSTM and BiLSTM and reads the BiLSTM-Attention reports from the main experiment.
 
 Both the archive check and a fresh CUDA training run completed. For each baseline, the validation dates, labels, predicted classes and saved TC probabilities matched the archived daily CSVs on all 177 XB10 days and 330 LHJ2 days. The separate Random Forest stage was also rerun for both specimens. All 32 reported values (accuracy, TC precision, TC recall and TC F1 across eight rows) matched manuscript Table 3 at its displayed precision.

@@ -45,13 +45,38 @@ This runs data preparation, modern-checkpoint verification, A114 inference, even
 
 The checkpoint evaluation requires agreement with archived classifications and maximum probability difference below `1e-5`. It fails visibly if the comparison differs. These outputs verify execution and agreement with the saved experiment; they do not resolve the evaluation-design limitations described below.
 
+## Table 3. Classification performance on XB10 and LHJ2
+
+Table 3 compares four models on each specimen. It reports accuracy for all validation days, and precision, recall and F1 for the TC class.
+
+**Check the three neural networks.** Run this command from the repository root to recalculate the metrics for LSTM, BiLSTM and BiLSTM-Attention from their saved daily predictions. The script checks the values against the original classification reports.
+
+```console
+python scripts/paper_baselines.py
+```
+
+The command prints six rows (three models for each of two specimens). It also saves the table as `validation_four_metrics.csv` in a timestamped folder under `results/paper_baselines/`. The [original six-row summary](reference_results/paper_baselines/validation_four_metrics.csv) is available for direct inspection.
+
+**Reproduce the two Random Forest rows.** After running `python run.py reproduce`, run one command per specimen.
+
+```console
+python run.py rf --sample XB10
+python run.py rf --sample LHJ2
+```
+
+The two metrics files are in `results/default/rf/`.
+
+**Optional training run.** To repeat the supplementary experiment, run the command below. It trains the LSTM and the BiLSTM without attention on each specimen. For comparison, it reads the BiLSTM-Attention results from the main experiment.
+
+```console
+python scripts/paper_baselines.py --retrain
+```
+
 ## Other analyses
 
 After `prepare` or `reproduce`:
 
 ```console
-python run.py rf --sample XB10
-python run.py rf --sample LHJ2
 python run.py shap --sample XB10
 python run.py shap --sample LHJ2
 python -m unittest discover -s tests -v
@@ -73,6 +98,8 @@ Training writes new models and scalers under the selected run directory's `train
 
 For each modern specimen, the first 70% of records in chronological order form the training subset. The final 30% form the validation subset used for early stopping, checkpoint selection and reported performance.
 
+### Tables 4 and 5. Feature and time-window experiments
+
 The supplied configurations `basic_features.json`, `window_3_3.json`, and `window_3_5.json` expose the feature and temporal-window experiments in Tables 4–5. For example:
 
 ```console
@@ -80,18 +107,7 @@ python run.py prepare --run-dir results/basic --config configs/basic_features.js
 python run.py train --sample LHJ2 --run-dir results/basic --config configs/basic_features.json
 ```
 
-### Table 3 recurrent-model comparison
-
-Run the following from the repository root. The first command checks the six recurrent-model rows using archived daily predictions and reports. The second retrains the mean-pooled LSTM and BiLSTM for XB10 and LHJ2 using the original feature workbooks. Both commands read the BiLSTM-Attention results from the main experiment.
-
-```console
-python scripts/paper_baselines.py
-python scripts/paper_baselines.py --retrain
-```
-
-The November 18 experiment is in `reference_results/paper_baselines`. Each specimen/model folder contains daily validation predictions, a classification report, training history, best weights and a fitted scaler. Each invocation writes a new timestamped folder under `results/paper_baselines`, including `validation_four_metrics.csv`. Use the two `rf` commands above for the Random Forest rows.
-
-These alternative experiments require retraining; do not pair their changed input shapes with the six-feature reference checkpoints.
+For Tables 4 and 5, train a separate model for each alternative feature set or time window. The supplied reference models were trained with six features and the 5+3 window.
 
 ## Files and options
 

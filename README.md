@@ -112,4 +112,4 @@ See [data dictionary](docs/DATA_DICTIONARY.md), [manuscript mapping](docs/MANUSC
 The source code is licensed under the Apache License 2.0.
 See [LICENSE](LICENSE) for details.
 
-The bundled daily workbooks include measurements and labels from earlier studies. The reference-feature workbooks retain source fields alongside derived descriptors. File-specific redistribution and reuse permissions for these workbooks have yet to be verified. See the [specimen sources and data terms](docs/DATA_DICTIONARY.md#specimen-sources-and-data-terms) for attribution and original access routes.
+The daily growth records, reference labels and derived TDI features for XB10, LHJ2 and A114 are publicly available in `data/raw` and `data/reference_features`. Please cite the original specimen studies and this repository when using these data. See the [specimen sources and data terms](docs/DATA_DICTIONARY.md#specimen-sources-and-data-terms) for attribution and original access routes.

@@ -1,6 +1,6 @@
 # Tridacna tropical cyclone disturbance reconstruction
 
-Code and data accompanying **An explainable deep-learning framework for identifying potential tropical cyclone-related disturbances in modern and fossil Tridacna growth records**.
+Code and data accompanying **An explainable deep-learning framework for extracting potential tropical cyclone-related disturbance signals from modern and fossil Tridacna growth records**.
 
 This project calculates four local TC Disturbance Index (TDI) descriptors, evaluates modern-specimen BiLSTM-Attention classifiers, compares modern and fossil feature distributions, explains TC-class predictions, and reconstructs potential disturbance events in fossil specimen A114.
 
@@ -80,6 +80,8 @@ python run.py prepare --run-dir results/basic --config configs/basic_features.js
 python run.py train --sample LHJ2 --run-dir results/basic --config configs/basic_features.json
 ```
 
+Table 3 also reports mean-pooled LSTM and BiLSTM baselines. Their training scripts, weights and predictions are absent from this repository. The verification record covers the Random Forest and BiLSTM-Attention rows.
+
 These alternative experiments require retraining; do not pair their changed input shapes with the six-feature reference checkpoints.
 
 ## Files and options
@@ -110,12 +112,4 @@ See [data dictionary](docs/DATA_DICTIONARY.md), [manuscript mapping](docs/MANUSC
 The source code is licensed under the Apache License 2.0.
 See [LICENSE](LICENSE) for details.
 
-The datasets in `data/raw` and `data/reference_features` are
-licensed under the Creative Commons Attribution 4.0 International
-License (CC BY 4.0):
-https://creativecommons.org/licenses/by/4.0/
-
-When reusing these datasets, give appropriate credit to the
-original data creators, link to this repository and the license,
-and indicate any modifications. Please also cite the accompanying
-paper when its publication details become available.
+The bundled daily workbooks include measurements and labels from earlier studies. The reference-feature workbooks retain source fields alongside derived descriptors. File-specific redistribution and reuse permissions for these workbooks have yet to be verified. See the [specimen sources and data terms](docs/DATA_DICTIONARY.md#specimen-sources-and-data-terms) for attribution and original access routes.

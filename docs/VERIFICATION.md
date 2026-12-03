@@ -1,5 +1,7 @@
 # Verification record
 
+## Original verification
+
 Validation completed on 8 October 2026 using the recorded local Python environment.
 
 | Check | Observed result |
@@ -22,3 +24,9 @@ Validation completed on 8 October 2026 using the recorded local Python environme
 The workflow creates regenerated outputs and timestamped logs under `results/default`; these generated files are excluded from this distribution. Two initial Random Forest attempts failed because Windows denied creation of a multiprocessing pipe; reruns passed after defaulting to one worker. Their logs are retained in the local preparation backup, outside this distribution. A training smoke run is not a replication of the full optimization experiment. Full retraining and the Table 4–5 ablation grid were not rerun, and cross-platform clean installation was not tested.
 
 These checks establish computational agreement with supplied artifacts, not independent scientific validation. In particular, the checkpoint selection/evaluation issue and upstream data provenance remain as documented in `SCIENTIFIC_NOTES.md`.
+
+## December 2026 submission check
+
+On 3 December 2026, `python run.py reproduce` completed in a separate run directory in the existing Windows Python 3.11.15 environment. All six stages completed. The modern predicted labels matched the archive on all 177 XB10 and 330 LHJ2 validation days. The largest absolute probability differences were approximately 1.19e-7 and 1.79e-7, respectively. XB10 accuracy and TC F1 were 0.853107 and 0.824324. LHJ2 accuracy and TC F1 were 0.893939 and 0.588235.
+
+Splitting 60 initial A114 segments yielded 81 candidate events, including 50 in June through November, compared with 58 of the 96 manual reference events. LHJ2–A114 mean standardized Wasserstein distance was 0.286028 and MMD squared was 0.063717. All three boundary regression tests passed. This run used the supplied checkpoints. Random Forest, SHAP, full model training, the Table 4–5 ablation grid and clean-environment installation were outside this run.

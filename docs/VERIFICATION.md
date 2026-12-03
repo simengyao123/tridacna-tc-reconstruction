@@ -30,3 +30,9 @@ These checks establish computational agreement with supplied artifacts, not inde
 On 3 December 2026, `python run.py reproduce` completed in a separate run directory in the existing Windows Python 3.11.15 environment. All six stages completed. The modern predicted labels matched the archive on all 177 XB10 and 330 LHJ2 validation days. The largest absolute probability differences were approximately 1.19e-7 and 1.79e-7, respectively. XB10 accuracy and TC F1 were 0.853107 and 0.824324. LHJ2 accuracy and TC F1 were 0.893939 and 0.588235.
 
 Splitting 60 initial A114 segments yielded 81 candidate events, including 50 in June through November, compared with 58 of the 96 manual reference events. LHJ2–A114 mean standardized Wasserstein distance was 0.286028 and MMD squared was 0.063717. All three boundary regression tests passed. This run used the supplied checkpoints. Random Forest, SHAP, full model training, the Table 4–5 ablation grid and clean-environment installation were outside this run.
+
+## Table 3 supplementary verification on 3 December 2026
+
+The archive under `reference_results/paper_baselines` comes from the 18 November 2026 supplementary experiment. Its two input feature workbooks match the bundled reference-feature workbooks byte for byte. The supplementary script trains the mean-pooled LSTM and BiLSTM and reads the BiLSTM-Attention reports from the main experiment.
+
+Both the archive check and a fresh CUDA training run completed. For each baseline, the validation dates, labels, predicted classes and saved TC probabilities matched the archived daily CSVs on all 177 XB10 days and 330 LHJ2 days. The separate Random Forest stage was also rerun for both specimens. All 32 reported values (accuracy, TC precision, TC recall and TC F1 across eight rows) matched manuscript Table 3 at its displayed precision.

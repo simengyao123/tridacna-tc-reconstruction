@@ -80,7 +80,16 @@ python run.py prepare --run-dir results/basic --config configs/basic_features.js
 python run.py train --sample LHJ2 --run-dir results/basic --config configs/basic_features.json
 ```
 
-Table 3 also reports mean-pooled LSTM and BiLSTM baselines. Their training scripts, weights and predictions are absent from this repository. The verification record covers the Random Forest and BiLSTM-Attention rows.
+### Table 3 recurrent-model comparison
+
+Run the following from the repository root. The first command checks the six recurrent-model rows using archived daily predictions and reports. The second retrains the mean-pooled LSTM and BiLSTM for XB10 and LHJ2 using the original feature workbooks. Both commands read the BiLSTM-Attention results from the main experiment.
+
+```console
+python scripts/paper_baselines.py
+python scripts/paper_baselines.py --retrain
+```
+
+The November 18 experiment is in `reference_results/paper_baselines`. Each specimen/model folder contains daily validation predictions, a classification report, training history, best weights and a fitted scaler. Each invocation writes a new timestamped folder under `results/paper_baselines`, including `validation_four_metrics.csv`. Use the two `rf` commands above for the Random Forest rows.
 
 These alternative experiments require retraining; do not pair their changed input shapes with the six-feature reference checkpoints.
 
@@ -92,7 +101,7 @@ These alternative experiments require retraining; do not pair their changed inpu
 | `data/reference_features` | Supplied precomputed features used for numerical comparison |
 | `models/reference` | Supplied BiLSTM weights and fitted standardization objects |
 | `reference_results` | Supplied modern classification, training-history and SHAP result files |
-| `scripts` | Named analysis stages with English comments and docstrings |
+| `scripts` | Analysis stages and the supplementary Table 3 script |
 | `configs` | Main settings and separately named experiment variants |
 | `tests` | Calendar-gap, TDI-window and event-boundary regression checks |
 | `docs` | Data dictionary, environment notes, manuscript mapping and verification record |

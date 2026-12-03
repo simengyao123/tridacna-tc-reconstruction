@@ -118,5 +118,89 @@
   {
     "file": "reference_results/xb10_training_history.csv",
     "sha256": "2b14b2ea5ac663e2abb69309c9a8bc3b302501005598cf1d9864ea108a986637"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/BiLSTM/best.pth",
+    "sha256": "4a7f57bacb26d98ef88b9421f304283e6498772859df3c1d396bbf3234b8cdfd"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/BiLSTM/lhj2_classification_report.csv",
+    "sha256": "9d4099ad6aa7199a0cd99f1020390111e63c115dedbf8de332e8847c4d05b3e6"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/BiLSTM/lhj2_validation_daily_probability.csv",
+    "sha256": "e6c2d128859dcfb002730775726184fde14b909acc2ddeed7ceb35674272b42e"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/BiLSTM/scaler.pkl",
+    "sha256": "f50425c69abed471cab390d2ef8b716be5771667484b539467988264376bcd59"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/BiLSTM/training_history.csv",
+    "sha256": "61b4dac7c4de9b4c1be5683ec03acd7f53699b9ed59654a7ecd2339e7b02eb20"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/LSTM/best.pth",
+    "sha256": "d84d086c24d16b06b4a850814744068a1c231499a9532abddc212f80141c19b0"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/LSTM/lhj2_classification_report.csv",
+    "sha256": "8fdc77f5c4623075a9a2e8395696a96b762a2c4692e6fbe67551e7a1356d35fd"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/LSTM/lhj2_validation_daily_probability.csv",
+    "sha256": "2cd96c867be78838bc96bf371d2323c55802aa4472f0cc4d75762c65259fbb2f"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/LSTM/scaler.pkl",
+    "sha256": "f50425c69abed471cab390d2ef8b716be5771667484b539467988264376bcd59"
+  },
+  {
+    "file": "reference_results/paper_baselines/LHJ2/LSTM/training_history.csv",
+    "sha256": "b2469f7b5fe10e9104ed549cf86d2364aa25eef298485eceef906f37fe63173d"
+  },
+  {
+    "file": "reference_results/paper_baselines/validation_four_metrics.csv",
+    "sha256": "3f186b8207ae5e3bf1ceb74808c77ccff8c0ae8f53a8cd8416c2e9face8d2d01"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/BiLSTM/best.pth",
+    "sha256": "4d1f52d1ae146f9de9b7d049184240a6a975ce6f0135b2e06fb5c48e3770d044"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/BiLSTM/scaler.pkl",
+    "sha256": "01788263ad1acf603747810f0b7dfcd450ee1e07135c631f2fa3bbdfad75d018"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/BiLSTM/training_history.csv",
+    "sha256": "18ad22e8c161f88d2c3107fdae867b9f97d1dba359a7f5da56ea78aa983d306a"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/BiLSTM/xb10_classification_report.csv",
+    "sha256": "321f89b49b0517a0aff10756276c2c34809da9a3644d0601ba740001b9aebcd4"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/BiLSTM/xb10_validation_daily_probability.csv",
+    "sha256": "72b54273cb0ffb91ff554974c0c1f6f6ddac975c666831cf6c6a20d794619cdd"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/LSTM/best.pth",
+    "sha256": "0ebd4e0ff49c75fd24525c2da5d220babdb228fdf36c6b073ad1870f10a0af5f"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/LSTM/scaler.pkl",
+    "sha256": "01788263ad1acf603747810f0b7dfcd450ee1e07135c631f2fa3bbdfad75d018"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/LSTM/training_history.csv",
+    "sha256": "d6f504504f60d5a5c8be8faa790176933b07ec4f7c09b05879eeff55eba149c2"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/LSTM/xb10_classification_report.csv",
+    "sha256": "581cf8265cbcab24ae90cbbcf9f6c0142e9e2063336990d529638d13d8c8e374"
+  },
+  {
+    "file": "reference_results/paper_baselines/XB10/LSTM/xb10_validation_daily_probability.csv",
+    "sha256": "5f3a027c709bb7415ffbaf1ffc8007ddac330a7700dc9852f19bf1ac010fbd46"
   }
 ]

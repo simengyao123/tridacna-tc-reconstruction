@@ -27,12 +27,22 @@ Each modern classifier uses its own training-fitted StandardScaler. Fossil infer
 
 Event extraction uses centered three-day smoothing, threshold 0.5, minimum two-day runs, then merging gaps of at most three days. Candidates longer than seven days are partitioned using peaks at least four days apart with prominence at least 0.05; balanced splitting is the fallback. Model events are assigned by peak day. The manual reference code groups consecutive markers and uses each run's center; in the supplied A114 file all 96 reference events are single-day markers, so this equals their labelled date.
 
-Authors must supply dataset source citations, ownership/reuse terms, DGR units and upstream preprocessing provenance before public release.
+## Specimen sources and data terms
 
-## Alignment with the 26 November 2026 manuscript
+Both workbook directories contain source data. Each reference workbook carries the daily growth fields and labels alongside the calculated TDI descriptors. The following sources identify the provenance described in manuscript Sections 2.2.1 and 2.2.2.
+
+| Specimen | Daily workbook / reference-feature workbook | Provenance and access |
+| --- | --- | --- |
+| XB10 | `XB10.xlsx` / `xb10-TDI.xlsx` | Yan et al. locate the shell records in their paper and supporting information. The manuscript attributes the TC labeling procedure to Yang et al. [Yan et al. (2020)](https://doi.org/10.1073/pnas.1916784117), [Yang et al. (2026)](https://doi.org/10.1016/j.palaeo.2026.113573) |
+| LHJ2 | `LHJ.xlsx` / `LHJ-TDI6.xlsx` | Zhao et al. describe the modern growth series and TC matching. The workflow computes descriptors on the full series before selecting June through November. [Zhao et al. (2023)](https://doi.org/10.1016/j.palaeo.2023.111444) |
+| A114 | `A114.xlsx` / `A114-TDI.xlsx` | Zhao et al. describe the relative chronology and manual growth anomalies. Their data availability statement points to the shell growth archive. [Zhao et al. (2025)](https://doi.org/10.1038/s41612-025-01100-1), [source data record](http://paleodata.ieecas.cn/FrmDataInfo_EN.aspx?id=c032b013-0913-4bd8-9be3-5234f3b84daf) |
+
+The authors confirm that all six workbooks can be shared publicly. Cite the specimen sources above and this repository when using the data. A separate data reuse license has yet to be specified in this revision.
+
+## DGRV and entropy implementation checks
 
 For every interior day in all three supplied raw workbooks, DGRV matches `(DGR[t] - mean(DGR[t-1:t+2])) / mean(DGR[t-1:t+2])` to within 9e-16. This supports a centered three-day mean, not the preceding three days. The first and last rows were excluded from this identity check; their supplied values remain unchanged because the upstream endpoint rule is not available. The pipeline continues to read DGRV from the supplied files.
 
 Equation (7) writes `-sum(p * log(p + eps))`; the supplied implementation instead uses `scipy.stats.entropy(p + eps)`, which normalizes `p + eps` before calculating entropy. With the current 14-day windows and eps=1e-8, the maximum absolute difference across the supplied records is about 4.26e-7. The implementation is preserved to maintain the existing feature/model pairing. For exact mathematical correspondence to the implementation, define `q = (p + eps) / sum(p + eps)` and write `-sum(q * log(q))`.
 
-The manuscript attributes the 96 A114 manual growth-anomaly reference events to Zhao et al. (2025), *Prehistoric shifts in tropical cyclone season in the South China Sea: Evidence from daily resolution records of giant clam shells*, npj Climate and Atmospheric Science 8, 218, doi:10.1038/s41612-025-01100-1. This attribution does not establish redistribution permission; data terms still require author confirmation.
+The manuscript attributes the 96 A114 manual growth-anomaly reference events to Zhao et al. (2025), *Prehistoric shifts in tropical cyclone season in the South China Sea: Evidence from daily resolution records of giant clam shells*, npj Climate and Atmospheric Science 8, 218, doi:10.1038/s41612-025-01100-1.

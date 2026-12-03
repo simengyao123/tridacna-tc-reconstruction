@@ -1,6 +1,6 @@
 # Tridacna tropical cyclone disturbance reconstruction
 
-Code and data accompanying **An explainable deep-learning framework for identifying potential tropical cyclone-related disturbances in modern and fossil Tridacna growth records**.
+Code and data accompanying **An explainable deep-learning framework for extracting potential tropical cyclone-related disturbance signals from modern and fossil Tridacna growth records**.
 
 This project calculates four local TC Disturbance Index (TDI) descriptors, evaluates modern-specimen BiLSTM-Attention classifiers, compares modern and fossil feature distributions, explains TC-class predictions, and reconstructs potential disturbance events in fossil specimen A114.
 
@@ -80,6 +80,17 @@ python run.py prepare --run-dir results/basic --config configs/basic_features.js
 python run.py train --sample LHJ2 --run-dir results/basic --config configs/basic_features.json
 ```
 
+### Table 3 recurrent-model comparison
+
+Run the following from the repository root. The first command checks the six recurrent-model rows using archived daily predictions and reports. The second retrains the mean-pooled LSTM and BiLSTM for XB10 and LHJ2 using the original feature workbooks. Both commands read the BiLSTM-Attention results from the main experiment.
+
+```console
+python scripts/paper_baselines.py
+python scripts/paper_baselines.py --retrain
+```
+
+The November 18 experiment is in `reference_results/paper_baselines`. Each specimen/model folder contains daily validation predictions, a classification report, training history, best weights and a fitted scaler. Each invocation writes a new timestamped folder under `results/paper_baselines`, including `validation_four_metrics.csv`. Use the two `rf` commands above for the Random Forest rows.
+
 These alternative experiments require retraining; do not pair their changed input shapes with the six-feature reference checkpoints.
 
 ## Files and options
@@ -90,7 +101,7 @@ These alternative experiments require retraining; do not pair their changed inpu
 | `data/reference_features` | Supplied precomputed features used for numerical comparison |
 | `models/reference` | Supplied BiLSTM weights and fitted standardization objects |
 | `reference_results` | Supplied modern classification, training-history and SHAP result files |
-| `scripts` | Named analysis stages with English comments and docstrings |
+| `scripts` | Analysis stages and the supplementary Table 3 script |
 | `configs` | Main settings and separately named experiment variants |
 | `tests` | Calendar-gap, TDI-window and event-boundary regression checks |
 | `docs` | Data dictionary, environment notes, manuscript mapping and verification record |
@@ -110,12 +121,4 @@ See [data dictionary](docs/DATA_DICTIONARY.md), [manuscript mapping](docs/MANUSC
 The source code is licensed under the Apache License 2.0.
 See [LICENSE](LICENSE) for details.
 
-The datasets in `data/raw` and `data/reference_features` are
-licensed under the Creative Commons Attribution 4.0 International
-License (CC BY 4.0):
-https://creativecommons.org/licenses/by/4.0/
-
-When reusing these datasets, give appropriate credit to the
-original data creators, link to this repository and the license,
-and indicate any modifications. Please also cite the accompanying
-paper when its publication details become available.
+The daily growth records, reference labels and derived TDI features for XB10, LHJ2 and A114 are publicly available in `data/raw` and `data/reference_features`. Please cite the original specimen studies and this repository when using these data. See the [specimen sources and data terms](docs/DATA_DICTIONARY.md#specimen-sources-and-data-terms) for attribution and original access routes.
